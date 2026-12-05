@@ -77,6 +77,25 @@ def get_count():
 @app.route('/api/ocr', methods=['POST'])
 def ocr_pdf():
     try:
+        # ================= 调试日志 =================
+        print("=== 收到上传请求 ===")
+        print("Content-Type:", request.headers.get('Content-Type'))
+        print("Files 里的键:", list(request.files.keys()))
+        print("Form 里的键:", list(request.form.keys()))
+        print("原始数据长度:", len(request.data))
+        # ============================================
+
+        if 'file' not in request.files:
+            # 返回更详细的错误信息给小程序端
+            return jsonify({
+                "code": 400, 
+                "msg": "没有接收到文件",
+                "debug_files": list(request.files.keys()),
+                "debug_content_type": request.headers.get('Content-Type', '')
+            }), 400
+        
+        file = request.files['file']
+        
         # 1. 获取小程序传来的 JSON 数据
         data = request.get_json()
         if not data or 'fileBase64' not in data:

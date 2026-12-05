@@ -76,53 +76,27 @@ def get_count():
 
 @app.route('/api/ocr', methods=['POST'])
 def ocr_pdf():
+    print("=== 收到上传请求 ===", flush=True)
     try:
-        # ================= 调试日志 =================
-        print("=== 收到上传请求 ===")
-        print("Content-Type:", request.headers.get('Content-Type'))
-        print("Files 里的键:", list(request.files.keys()))
-        print("Form 里的键:", list(request.form.keys()))
-        print("原始数据长度:", len(request.data))
-        # ============================================
-
-        if 'file' not in request.files:
-            # 返回更详细的错误信息给小程序端
-            return jsonify({
-                "code": 400, 
-                "msg": "没有接收到文件",
-                "debug_files": list(request.files.keys()),
-                "debug_content_type": request.headers.get('Content-Type', '')
-            }), 400
+        # 直接读取原始二进制数据
+        pdf_bytes = request.data
         
-        file = request.files['file']
+        if not pdf_bytes:
+            print("错误：数据为空", flush=True)
+            return jsonify({"code": 400, "msg": "没有接收到xxxxxx文件数据"}), 400
         
-        # 1. 获取小程序传来的 JSON 数据
-        data = request.get_json()
-        if not data or 'fileBase64' not in data:
-            return jsonify({"code": 400, "msg": "没有接收到文件"}), 400
-        
-        # 2. 提取 Base64 数据并解码
-        base64_str = data['fileBase64']
-        # 如果带有类似 data:application/pdf;base64, 的前缀，需要去掉
-        if ',' in base64_str:
-            base64_str = base64_str.split(',')[1]
-            
-        pdf_bytes = base64.b64decode(base64_str)
-        
-        # 3. 计算文件大小并打印到云端日志（测试用）
         file_size = len(pdf_bytes)
-        print(f"成功接收到 PDF，大小：{file_size} 字节")
+        print(f"成功接收到文件，大小：{file_size} 字节", flush=True)
         
-        # 4. 返回假数据给小程序
+        # 返回测试数据
         return jsonify({
             "code": 200,
-            "msg": "解析成功（假数据）",
+            "msg": "成功",
             "data": {
-                "text": f"云端接收成功！\n接收到的文件大小: {file_size} 字节。\n接下来就可以在这个接口里接入真正的 OCR 模型了！"
+                "text": f"成功通过 Raw Binary 接收！\n文件大小: {file_size} 字节。"
             }
         })
-
+        
     except Exception as e:
-        # 打印错误日志方便排查
-        print("解析报错：", str(e))
-        return jsonify({"code": 500, "msg": f"服务器内部错误: {str(e)}"}), 500
+        print(f"报错：{str(e)}", flush=True)
+        return jsonify({"code": 500, "msg": str(e)}), 500

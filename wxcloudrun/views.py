@@ -11,6 +11,7 @@ from run import app
 from wxcloudrun.dao import delete_counterbyid, query_counterbyid, insert_counter, update_counterbyid
 from wxcloudrun.model import Counters
 from wxcloudrun.response import make_succ_empty_response, make_succ_response, make_err_response
+import fitz  # 添加在文件最顶部
 
 
 @app.route('/')
@@ -78,22 +79,30 @@ def get_count():
 def ocr_pdf():
     print("=== 收到上传请求 ===", flush=True)
     try:
-        # 直接读取原始二进制数据
         pdf_bytes = request.data
-        
         if not pdf_bytes:
-            print("错误：数据为空", flush=True)
-            return jsonify({"code": 400, "msg": "没有接收到xxxxxx文件数据"}), 400
+            return jsonify({"code": 400, "msg": "没有接收到文件数据"}), 400
         
         file_size = len(pdf_bytes)
         print(f"成功接收到文件，大小：{file_size} 字节", flush=True)
         
-        # 返回测试数据
+        # ====== 开始真正的解析 ======
+        # 1. 从内存中打开 PDF 文件
+        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+        
+        extracted_text = ""
+        # 2. 遍历每一页提取文本
+        for page_num in range(len(doc)):
+            page = doc[page_num]
+            extracted_text += page.get_text()
+            
+        print(f"解析成功，提取字符数：{len(extracted_text)}", flush=True)
+        
         return jsonify({
             "code": 200,
-            "msg": "成功",
+            "msg": "解析成功",
             "data": {
-                "text": f"成功通过 Raw Binary 接收！\n文件大小: {file_size} 字节。"
+                "text": f"【PDF解析成功！】\n共 {len(doc)} 页，文件大小: {file_size} 字节。\n\n--- 以下是提取的内容 ---\n{extracted_text[:500]}...\n(内容已截断)"
             }
         })
         

@@ -96,7 +96,7 @@ def ocr_pdf():
                     "code": 200,
                     "msg": "解析成功 (pypdf)",
                     "data": {
-                        "text": f"【解析成功 | 引擎: pypdf】\n共 {len(reader.pages)} 页，文件大小: {file_size} 字节。\n\n--- 内容如下 ---\n{extracted_text[:1000]}..."
+                        "text": f"【Parsing Success | Engine: pypdf】\n【解析成功 | 引擎: pypdf】\n\nPages / 页数: {len(reader.pages)} | Size / 大小: {file_size} bytes\n\n--- Content / 提取内容 ---\n{extracted_text[:1000]}..."
                     }
                 })
         except Exception as e:
@@ -129,7 +129,7 @@ def ocr_pdf():
             "code": 200,
             "msg": "解析成功 (OCR)",
             "data": {
-                "text": f"【解析成功 | 引擎: OCRia-nano-1】\n共 {len(images)} 页，文件大小: {file_size} 字节。\n\n--- 内容如下 ---\n{final_text[:1000]}..."
+                "text": f"【Parsing Success | Engine: OCRia-nano-1】\n【解析成功 | 引擎: OCRia-nano-1】\n\nPages / 页数: {len(images)} | Size / 大小: {file_size} bytes\n\n--- Content / 提取内容 ---\n{final_text[:1000]}..."
             }
         })
 

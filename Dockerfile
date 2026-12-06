@@ -30,3 +30,5 @@ EXPOSE 80
 
 CMD ["python", "run.py", "0.0.0.0", "80"]
 
+
+

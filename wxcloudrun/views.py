@@ -11,8 +11,8 @@ from run import app
 from wxcloudrun.dao import delete_counterbyid, query_counterbyid, insert_counter, update_counterbyid
 from wxcloudrun.model import Counters
 from wxcloudrun.response import make_succ_empty_response, make_succ_response, make_err_response
-import fitz  # 添加在文件最顶部
-
+from pypdf import PdfReader  # 添加这一行
+from io import BytesIO       # 需要用到内存流
 
 @app.route('/')
 def index():
@@ -86,23 +86,28 @@ def ocr_pdf():
         file_size = len(pdf_bytes)
         print(f"成功接收到文件，大小：{file_size} 字节", flush=True)
         
-        # ====== 开始真正的解析 ======
-        # 1. 从内存中打开 PDF 文件
-        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+        # ====== 使用 pypdf 进行解析 ======
+        # 1. 将二进制数据包装成文件流
+        pdf_stream = BytesIO(pdf_bytes)
+        
+        # 2. 创建 PdfReader 对象
+        reader = PdfReader(pdf_stream)
         
         extracted_text = ""
-        # 2. 遍历每一页提取文本
-        for page_num in range(len(doc)):
-            page = doc[page_num]
-            extracted_text += page.get_text()
-            
-        print(f"解析成功，提取字符数：{len(extracted_text)}", flush=True)
+        # 3. 遍历每一页提取文本
+        for page in reader.pages:
+            text = page.extract_text()
+            if text:
+                extracted_text += text + "\n"
+        
+        page_count = len(reader.pages)
+        print(f"解析成功，共 {page_count} 页，提取字符数：{len(extracted_text)}", flush=True)
         
         return jsonify({
             "code": 200,
             "msg": "解析成功",
             "data": {
-                "text": f"【PDF解析成功！】\n共 {len(doc)} 页，文件大小: {file_size} 字节。\n\n--- 以下是提取的内容 ---\n{extracted_text[:500]}...\n(内容已截断)"
+                "text": f"【PDF解析成功！】\n共 {page_count} 页，文件大小: {file_size} 字节。\n\n--- 以下是提取的内容 ---\n{extracted_text[:500]}...\n(内容已截断)"
             }
         })
         

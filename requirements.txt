@@ -9,3 +9,6 @@ PyMySQL==1.0.2
 SQLAlchemy==1.4.29
 Werkzeug==2.0.2
 pypdf==5.0.0
+liteparse
+pdf2image
+Pillow

@@ -29,3 +29,4 @@ RUN python -c "from liteparse import models; models.pull('ocria-nano')"
 EXPOSE 80
 
 CMD ["python", "run.py", "0.0.0.0", "80"]
+
